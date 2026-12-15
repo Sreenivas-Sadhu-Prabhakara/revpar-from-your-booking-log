@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'">
+  <title>RevPAR from your booking log · Open MSME</title>
+  <meta name="description" content="Turn a hotel or homestay booking CSV into occupancy, ADR, RevPAR, channel mix and month-by-month seasonality — built on room-nights, so a stay crossing a month end is split across both months. Runs entirely in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="RevPAR from your booking log · Open MSME">
+  <meta property="og:description" content="Occupancy, ADR, RevPAR, channel mix and seasonality from a booking CSV — room-night accurate, entirely in your browser.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">revpar</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Tourism &amp; hospitality · India &amp; Philippines</div>
+        <h1>RevPAR from your booking log</h1>
+        <p class="lede">Load your booking CSV and read occupancy, ADR, RevPAR, channel mix and month-by-month seasonality. Every figure is built from <strong>room-nights</strong>, so a stay crossing a month end counts partly in each month — never all on the booking date.</p>
+        <div class="who">
+          <span class="pill">Small hotels &amp; homestays</span>
+          <span class="pill">Nothing leaves your browser</span>
+          <span class="pill">No sign-in, no upload</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+
+      <!-- ---------------- 1. the file ---------------- -->
+      <section class="card step">
+        <h2><span class="num">1</span> Your booking log</h2>
+        <p class="sub">A CSV with one row per booking. It needs a check-in date, a check-out date (or a nights count) and the room revenue for the stay. Guest names are never read and never needed — this tool does not look at a name column.</p>
+        <div class="filerow">
+          <label class="btn primary filebtn" for="file">Choose a CSV file<input type="file" id="file" accept=".csv,text/csv,text/plain"></label>
+          <button class="btn ghost" id="sample" type="button">Load a worked example</button>
+          <button class="btn ghost" id="clear" type="button">Clear</button>
+        </div>
+        <p class="hintline">The example loads a made-up 4-room homestay with a December peak and a February trough, including a cancellation, a no-show, a complimentary night, a same-day booking and a room out of order for eleven nights. Its room count and revenue basis are pre-filled because they are facts about the example; you still have to say how each status counts.</p>
+        <p class="filename" id="filename">No file loaded.</p>
+        <div id="parse-report"></div>
+      </section>
+
+      <!-- ---------------- 2. what the file means ---------------- -->
+      <section class="card step" id="step-map" hidden>
+        <h2><span class="num">2</span> What your columns mean</h2>
+        <p class="sub">Nothing is mapped for you. Suggestions are pre-selected where a column name is an obvious match — check every one, because the wrong revenue column silently inflates ADR.</p>
+
+        <div class="row2">
+          <div class="field">
+            <label for="dateorder">Date order in your file</label>
+            <select id="dateorder">
+              <option value="">— choose, this tool will not guess —</option>
+              <option value="dmy">Day / month / year — 29/01/2026 is 29 January</option>
+              <option value="mdy">Month / day / year — 01/29/2026 is 29 January</option>
+            </select>
+            <p class="hintline" id="dateorder-hint">Only needed for dates like 05/06/2026. <code>2026-01-29</code> and <code>29 Jan 2026</code> are read without it.</p>
+          </div>
+          <div class="field">
+            <label for="basis">What the revenue column contains</label>
+            <select id="basis">
+              <option value="">— choose —</option>
+              <option value="room">Room revenue only, before tax</option>
+              <option value="roomWithTax">Room revenue including tax (GST / VAT)</option>
+              <option value="total">Total folio: room + food, beverage and extras</option>
+            </select>
+            <p class="hintline" id="basis-hint">ADR is <em>room</em> revenue per room-night. Anything else in the column inflates it.</p>
+          </div>
+        </div>
+
+        <div class="maprows" id="maprows"></div>
+      </section>
+
+      <!-- ---------------- 3. how each status counts ---------------- -->
+      <section class="card step" id="step-status" hidden>
+        <h2><span class="num">3</span> How each status counts</h2>
+        <p class="sub">Including or excluding cancellations, no-shows, complimentary and house-use nights moves every number on this page, so the tool will not choose for you. Every status found in your file must be set before any figure is computed.</p>
+        <div id="statusrows"></div>
+      </section>
+
+      <!-- ---------------- 4. the property ---------------- -->
+      <section class="card step" id="step-property" hidden>
+        <h2><span class="num">4</span> Your property</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="rooms">Rooms in inventory <span class="hint">sellable rooms, not beds</span></label>
+            <div class="inp"><input type="number" id="rooms" min="1" step="1" inputmode="numeric" placeholder="e.g. 12"></div>
+          </div>
+          <div class="field">
+            <label>Currency <span class="hint">display only — no conversion</span></label>
+            <div class="seg" role="group" aria-label="Currency">
+              <button type="button" data-cur="INR" aria-pressed="true">₹ INR</button>
+              <button type="button" data-cur="PHP" aria-pressed="false">₱ PHP</button>
+            </div>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="excl-ooo"> <span>Exclude out-of-order room-nights from the <strong>denominator</strong> of occupancy and RevPAR</span></label>
+        <p class="hintline">Off: availability is every room every night, so a closed room shows as an empty room. On: nights you mapped to “out of order” are removed from room-nights available, so occupancy reflects only sellable rooms. Industry practice differs — say which basis you used when you quote a figure.</p>
+      </section>
+
+      <!-- ---------------- results ---------------- -->
+      <section class="card step" id="step-out">
+        <h2><span class="num">5</span> Your numbers</h2>
+        <div id="blocked" class="blocked">
+          <p class="big">No figures yet.</p>
+          <ul id="blocked-why"><li>Load a booking CSV to begin.</li></ul>
+          <p class="hintline">With no file loaded, or a file that cannot be read, this tool shows nothing at all. It never shows 0% occupancy, which would read as a real — and very bad — month.</p>
+        </div>
+        <div id="results" hidden>
+          <div id="result-warnings"></div>
+          <div class="kpis">
+            <div class="kpi"><div class="k">Occupancy</div><div class="v" id="k-occ">—</div><div class="d">room-nights sold ÷ room-nights available</div></div>
+            <div class="kpi"><div class="k">ADR</div><div class="v" id="k-adr">—</div><div class="d">room revenue ÷ room-nights sold</div></div>
+            <div class="kpi"><div class="k">RevPAR</div><div class="v" id="k-revpar">—</div><div class="d">room revenue ÷ room-nights available</div></div>
+          </div>
+          <p class="period" id="k-period">—</p>
+
+          <table class="breakdown" id="tot-table">
+            <tbody>
+              <tr><td>Room-nights sold <span class="hint">occupied, including any complimentary nights you counted</span></td><td class="num" id="t-sold">—</td></tr>
+              <tr><td>Room-nights available</td><td class="num" id="t-avail">—</td></tr>
+              <tr><td>Room revenue <span class="hint" id="t-basis"></span></td><td class="num" id="t-rev">—</td></tr>
+              <tr class="total"><td>RevPAR check — occupancy × ADR</td><td class="num" id="t-identity">—</td></tr>
+            </tbody>
+          </table>
+          <div id="result-notes"></div>
+
+          <h3>Month by month</h3>
+          <p class="sub">Each stay is spread over the nights it occupies, so a stay running from 29 January to 3 February puts three nights in January and two in February.</p>
+          <div class="scroll">
+            <table class="breakdown months" id="month-table">
+              <thead><tr>
+                <th>Month</th><th class="num">Occupancy</th><th class="num">Sold</th><th class="num">Available</th>
+                <th class="num">ADR</th><th class="num">RevPAR</th><th class="num">Room revenue</th>
+              </tr></thead>
+              <tbody id="month-body"></tbody>
+            </table>
+          </div>
+          <div id="month-notes"></div>
+
+          <h3>Channel mix</h3>
+          <div class="scroll">
+            <table class="breakdown" id="chan-table">
+              <thead><tr><th>Channel</th><th class="num">Room-nights</th><th class="num">Share</th><th class="num">ADR</th><th class="num">Room revenue</th></tr></thead>
+              <tbody id="chan-body"></tbody>
+            </table>
+          </div>
+          <p class="hintline" id="chan-note"></p>
+
+          <div class="btnrow"><button class="btn ghost" id="print" type="button">Print / Save PDF</button></div>
+        </div>
+      </section>
+
+      <!-- ---------------- the definitions are the tool ---------------- -->
+      <section class="prose">
+        <h2>The definitions, in full</h2>
+        <p>Two hotels quoting “72% occupancy” can mean different things. These are the definitions this tool uses, and the only ones it uses.</p>
+
+        <table class="breakdown defs">
+          <tbody>
+            <tr><td><strong>Room-night</strong></td><td>One room, occupied for one night. A stay from 29 January to 3 February is five room-nights: 29, 30, 31 January and 1, 2 February. The night of check-out is not a room-night. A booking for three rooms over two nights is six room-nights.</td></tr>
+            <tr><td><strong>Room-nights sold</strong></td><td>The room-nights your log says were occupied, counted on the night they were occupied — never on the booking or check-in date alone. Complimentary nights are in this figure if you chose to count them as occupied.</td></tr>
+            <tr><td><strong>Room-nights available</strong></td><td>Rooms in inventory × nights in the period. Out-of-order rooms are <em>in</em> the denominator by default; the setting in step 4 removes them. Which basis you used changes the number, so state it whenever you quote occupancy.</td></tr>
+            <tr><td><strong>Occupancy</strong></td><td>Room-nights sold ÷ room-nights available, as a percentage.</td></tr>
+            <tr><td><strong>ADR</strong><br><span class="hint">average daily rate</span></td><td><strong>Room</strong> revenue ÷ room-nights sold. Food, beverage, extras and — unless you say otherwise — tax are excluded. Dividing a total folio by room-nights gives a number that looks like ADR and is not: it is total revenue per occupied room, and it is always higher.</td></tr>
+            <tr><td><strong>RevPAR</strong><br><span class="hint">revenue per available room</span></td><td>Room revenue ÷ room-nights <em>available</em>. Unlike ADR it is penalised by empty rooms, which is why it is the figure to watch.</td></tr>
+            <tr><td><strong>The identity</strong></td><td>RevPAR = occupancy × ADR, always. This tool recomputes RevPAR from the published occupancy and ADR on every period; a gap over one paisa or centavo means the inputs disagree with each other, and it is shown as a warning rather than hidden.</td></tr>
+            <tr><td><strong>Day use</strong></td><td>A same-day check-in and check-out occupies no night. It is counted and its revenue reported separately, never as one room-night — that would overstate occupancy and distort ADR.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>How a stay becomes room-nights</h2>
+        <p>Say a guest checks in on <code>2026-01-29</code>, checks out on <code>2026-02-03</code>, and pays ₹25,000 for the stay. The engine expands that into the five nights the room was occupied and spreads the revenue across them:</p>
+        <table class="breakdown worked">
+          <thead><tr><th>Night</th><th class="num">Room-nights</th><th class="num">Revenue</th><th>Lands in</th></tr></thead>
+          <tbody>
+            <tr><td>29 Jan</td><td class="num">1</td><td class="num">₹5,000.00</td><td>January</td></tr>
+            <tr><td>30 Jan</td><td class="num">1</td><td class="num">₹5,000.00</td><td>January</td></tr>
+            <tr><td>31 Jan</td><td class="num">1</td><td class="num">₹5,000.00</td><td>January</td></tr>
+            <tr><td>1 Feb</td><td class="num">1</td><td class="num">₹5,000.00</td><td>February</td></tr>
+            <tr><td>2 Feb</td><td class="num">1</td><td class="num">₹5,000.00</td><td>February</td></tr>
+            <tr class="total"><td>Stay</td><td class="num">5</td><td class="num">₹25,000.00</td><td>3 nights Jan + 2 nights Feb</td></tr>
+          </tbody>
+        </table>
+        <p>Counting that stay on its check-in date would hand February’s two nights to January. Over a season that is the difference between a shoulder month looking full and looking empty.</p>
+
+        <details class="assumptions">
+          <summary>Assumptions, rounding and limits</summary>
+          <p><strong>Money is never a binary float.</strong> Every amount is held as a whole number of paise or centavos. <code>1,234.50</code> becomes <code>123450</code>. An amount with more than two decimal places, or commas this tool cannot read as thousands separators, is <em>refused</em> rather than rounded quietly.</p>
+          <p><strong>Rounding.</strong> ADR and RevPAR are rounded <strong>half-up, away from zero</strong>, to the minor unit. A stay’s revenue is spread as <code>floor(total ÷ nights)</code> per night with the remaining paise or centavos added to the <strong>last night</strong> of the stay, so the nightly amounts always sum back to the booking total exactly.</p>
+          <p><strong>Period figures are recomputed, not averaged.</strong> The “whole period” ADR is total room revenue ÷ total room-nights sold. It is <em>not</em> the average of the monthly ADRs, which would weight a quiet month the same as a full one.</p>
+          <p><strong>Availability covers the window your file covers</strong> — the first night to the last night in the log, not whole calendar months. A file that stops on the 10th would otherwise report a catastrophic-looking month that never happened. Months at either edge are marked <em>partial</em> with the nights they cover.</p>
+          <p><strong>Dates.</strong> <code>2026-01-29</code>, <code>29 Jan 2026</code> and <code>Jan 29, 2026</code> are unambiguous and read directly. <code>05/06/2026</code> is not, and is refused until you state the order in step 2. A two-digit year is read as this century. Dates are handled as day numbers with no timezone anywhere, so no night can drift across a month boundary.</p>
+          <p><strong>Rows are never repaired.</strong> A row whose field count differs from the header is rejected with both counts and the row quoted back — a stray comma that shifts columns produces plausible-looking rubbish, which is worse than an error. While any row is rejected you see no figures, unless you explicitly exclude the rejected rows, and then every figure on the page is stamped PARTIAL.</p>
+          <p><strong>Nothing is sent anywhere.</strong> The file is read in your browser with the file reader built into the page. There is no server, no account and no network call of any kind: the page’s content security policy sets <code>connect-src 'none'</code>, so a request could not be made even by accident. Nothing is written to disk and nothing is remembered between visits — reloading the page clears everything.</p>
+          <p><strong>What it does not do.</strong> No forecasting, no pace or pick-up report, no competitive set or market benchmark, no segment or rate-plan analysis, no group/contract separation, no commission or net-rate calculation, no budget variance, no multi-property roll-up, and no accounting-grade revenue recognition. It reports what your log already says, under definitions you can read.</p>
+        </details>
+
+        <div class="note">Open MSME tool · the figures are only as good as the log. Check your room count and your status mapping before you quote a number to a bank, an OTA or an investor.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/revpar.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

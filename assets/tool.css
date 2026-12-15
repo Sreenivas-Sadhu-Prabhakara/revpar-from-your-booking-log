@@ -1,0 +1,90 @@
+/* RevPAR from your booking log — tool-specific layout on top of the shared kit. */
+
+section.card.step { margin: 18px 0; }
+section.card.step h2 { display:flex; align-items:center; gap:10px; }
+section.card.step h2 .num {
+  width:24px; height:24px; flex:0 0 24px; border-radius:7px; background:var(--tool); color:#fff;
+  font-family:var(--mono); font-size:.78rem; font-weight:700; display:flex; align-items:center; justify-content:center;
+}
+.card .sub { margin:-6px 0 16px; font-size:.88rem; color:var(--ink-2); max-width:72ch; }
+.hintline { font-size:.8rem; color:var(--ink-3); margin:6px 0 0; max-width:74ch; }
+.hintline code { font-family:var(--mono); font-size:.9em; background:var(--surface-2); padding:1px 4px; border-radius:4px; }
+h3 { font-size:1rem; margin:26px 0 6px; }
+
+/* file row — the native file input is hidden behind a styled label */
+.filerow { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.filebtn { position:relative; overflow:hidden; display:inline-flex; align-items:center; cursor:pointer; }
+.filebtn input[type=file] { position:absolute; inset:0; opacity:0; width:100%; cursor:pointer; }
+.filebtn:focus-within { outline:2px solid var(--tool); outline-offset:2px; }
+.filename { font-family:var(--mono); font-size:.8rem; color:var(--ink-3); margin:12px 0 0; word-break:break-all; }
+
+/* column mapping */
+.maprows { display:grid; gap:12px; grid-template-columns:1fr; }
+@media (min-width:760px){ .maprows { grid-template-columns:1fr 1fr; } }
+.maprow { border:1px solid var(--line); border-radius:9px; padding:12px 14px; background:var(--surface-2); }
+.maprow label { display:block; font-size:.85rem; font-weight:600; color:var(--ink-2); margin-bottom:5px; }
+.maprow .req { font-family:var(--mono); font-size:.68rem; color:var(--bad); margin-left:6px; }
+.maprow .opt { font-family:var(--mono); font-size:.68rem; color:var(--ink-3); margin-left:6px; }
+.maprow .why { font-size:.78rem; color:var(--ink-3); margin:6px 0 0; }
+.maprow .sampled { font-family:var(--mono); font-size:.72rem; color:var(--ink-3); margin:6px 0 0; word-break:break-all; }
+
+/* status mapping */
+.statusrow { display:grid; gap:10px; align-items:center; grid-template-columns:1fr; padding:10px 0; border-bottom:1px solid var(--line); }
+@media (min-width:700px){ .statusrow { grid-template-columns:minmax(140px,1fr) 2fr; } }
+.statusrow:last-child { border-bottom:none; }
+.statusrow .name { font-family:var(--mono); font-size:.85rem; font-weight:600; }
+.statusrow .name em { font-style:normal; color:var(--ink-3); font-weight:400; }
+.catnote { font-size:.78rem; color:var(--ink-3); margin:5px 0 0; }
+
+.check { display:flex; gap:9px; align-items:flex-start; font-size:.88rem; color:var(--ink-2); margin-top:4px; }
+.check input { margin-top:3px; width:16px; height:16px; accent-color:var(--tool); }
+
+/* blocked / empty state — never a 0% that reads as a real bad month */
+.blocked { border:1px dashed var(--line-2); border-radius:var(--radius); padding:20px; background:var(--surface-2); }
+.blocked .big { margin:0 0 8px; font-weight:700; font-size:1.05rem; }
+.blocked ul { margin:0 0 10px; padding-left:20px; }
+.blocked li { font-size:.88rem; color:var(--ink-2); margin:4px 0; }
+
+/* loud problem boxes */
+.msg { border-radius:9px; padding:12px 14px; margin:12px 0; font-size:.86rem; border:1px solid var(--line); background:var(--surface-2); }
+.msg h4 { margin:0 0 6px; font-size:.9rem; }
+.msg.bad { border-left:3px solid var(--bad); }
+.msg.bad h4 { color:var(--bad); }
+.msg.warn { border-left:3px solid var(--warn); }
+.msg.warn h4 { color:var(--warn); }
+.msg.ok { border-left:3px solid var(--ok); }
+.msg ul { margin:6px 0 0; padding-left:20px; }
+.msg li { margin:3px 0; color:var(--ink-2); }
+.msg code, .rowquote { font-family:var(--mono); font-size:.8rem; }
+.rowquote { display:block; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:5px 8px; margin:4px 0 0; overflow-x:auto; white-space:pre; color:var(--ink-2); }
+.msg .more { color:var(--ink-3); font-style:italic; }
+
+/* KPIs */
+.kpis { display:grid; gap:12px; grid-template-columns:1fr; margin:4px 0 10px; }
+@media (min-width:700px){ .kpis { grid-template-columns:repeat(3,1fr); } }
+.kpi { background:color-mix(in srgb,var(--tool) 8%,var(--surface)); border:1px solid color-mix(in srgb,var(--tool) 30%,var(--line)); border-radius:var(--radius); padding:14px 16px; }
+.kpi .k { font-size:.78rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; font-family:var(--mono); }
+.kpi .v { font-size:1.8rem; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; color:var(--tool-text); line-height:1.15; }
+.kpi .d { font-size:.76rem; color:var(--ink-3); margin-top:3px; }
+.period { font-size:.85rem; color:var(--ink-2); margin:0 0 16px; }
+.stamp { display:inline-block; font-family:var(--mono); font-size:.7rem; font-weight:700; letter-spacing:.08em; padding:3px 8px; border-radius:5px; background:var(--bad); color:#fff; margin-left:8px; vertical-align:middle; }
+
+/* tables */
+.scroll { overflow-x:auto; }
+.months td, .months th { white-space:nowrap; }
+.months .mname { white-space:normal; min-width:11ch; }
+.bar { position:relative; height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--line); margin-top:4px; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--tool); }
+.badge { font-family:var(--mono); font-size:.68rem; padding:2px 6px; border-radius:5px; border:1px solid var(--line-2); color:var(--ink-3); margin-left:6px; white-space:nowrap; }
+.badge.part { color:var(--warn); border-color:color-mix(in srgb,var(--warn) 40%,var(--line)); }
+.badge.none { color:var(--ink-3); }
+.badge.disagree { color:var(--bad); border-color:color-mix(in srgb,var(--bad) 45%,var(--line)); }
+.defs td { vertical-align:top; font-size:.88rem; }
+.defs td:first-child { width:22%; min-width:10ch; }
+.worked td, .worked th { font-size:.86rem; }
+
+@media print {
+  section.card.step#step-map, section.card.step#step-status, section.card.step#step-property,
+  .filerow, .blocked, .assumptions { display:none; }
+  section.card.step h2 .num { background:#555; }
+}

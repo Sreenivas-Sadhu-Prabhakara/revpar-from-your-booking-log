@@ -1,0 +1,6 @@
+{
+  "name": "revpar-from-your-booking-log",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
